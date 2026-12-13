@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App Maker Studio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>App Maker Studio</h1>
+    <button id="new-app" class="primary" type="button">+ 새 앱 만들기</button>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h2>내 앱</h2>
+      <ul id="project-list" class="project-list"></ul>
+      <p id="empty-list" class="muted">아직 만든 앱이 없어요.</p>
+    </aside>
+
+    <main class="workspace">
+      <section id="welcome" class="welcome">
+        <h2>앱 만들기를 시작해 보세요</h2>
+        <p class="muted">오른쪽 위의 <strong>+ 새 앱 만들기</strong>를 누르면 새 앱 프로젝트가 생겨요.</p>
+      </section>
+
+      <section id="editor" class="editor" hidden>
+        <div class="editor-head">
+          <label class="field">
+            <span>앱 이름</span>
+            <input id="app-name" type="text" maxlength="60" autocomplete="off">
+          </label>
+          <div class="actions">
+            <span id="save-status" class="muted" aria-live="polite"></span>
+            <button id="save-app" type="button">저장</button>
+            <button id="preview-app" class="primary" type="button">미리보기 ▶</button>
+            <button id="delete-app" class="danger" type="button">삭제</button>
+          </div>
+        </div>
+
+        <div class="panes">
+          <label class="field code-field">
+            <span>앱 코드 (HTML · CSS · JS)</span>
+            <textarea id="app-code" spellcheck="false"></textarea>
+          </label>
+          <div class="field preview-field">
+            <span>미리보기</span>
+            <iframe id="preview-frame" title="앱 미리보기" sandbox="allow-scripts allow-modals"></iframe>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="src/storage.js"></script>
+  <script src="src/preview.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
