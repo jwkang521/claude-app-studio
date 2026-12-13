@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App Maker Studio</title>
+  <meta name="claude:search" content="웹 앱을 만들고 저장하고 바로 실행해 보는 앱 제작 스튜디오예요. 계산기·할 일 목록·게임 같은 예제로 시작하거나, 만들고 싶은 앱을 설명하면 Claude가 HTML 코드를 만들어 줘요. 왼쪽에 앱 목록, 가운데에 코드 편집기와 미리보기 창이 있는 코드 놀이터 형태입니다.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>App Maker Studio</h1>
+    <div class="actions">
+      <claude-share></claude-share>
+      <button id="open-key" type="button">⚙ API 키</button>
+      <button id="new-app" class="primary" type="button">+ 새 앱 만들기</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h2>내 앱</h2>
+      <ul id="project-list" class="project-list"></ul>
+      <p id="empty-list" class="muted">아직 만든 앱이 없어요.</p>
+    </aside>
+
+    <main class="workspace">
+      <section id="welcome" class="welcome">
+        <h2>앱 만들기를 시작해 보세요</h2>
+        <p class="muted">오른쪽 위의 <strong>+ 새 앱 만들기</strong>를 누르고 예제를 고르거나, 만들고 싶은 앱을 설명해 AI에게 맡겨 보세요.</p>
+      </section>
+
+      <section id="editor" class="editor" hidden>
+        <div class="editor-head">
+          <label class="field">
+            <span>앱 이름</span>
+            <input id="app-name" type="text" maxlength="60" autocomplete="off">
+          </label>
+          <div class="actions">
+            <span id="save-status" class="muted" aria-live="polite"></span>
+            <button id="save-app" type="button">저장</button>
+            <button id="preview-app" class="primary" type="button">미리보기 ▶</button>
+            <button id="delete-app" class="danger" type="button">삭제</button>
+          </div>
+        </div>
+
+        <form id="ai-form" class="ai-bar">
+          <label class="field ai-field">
+            <span>✨ AI에게 요청 — 만들고 싶은 앱이나 바꿀 점을 적어 주세요</span>
+            <textarea id="ai-request" rows="2" placeholder="예: 3D 미로를 걸어 다니는 1인칭 게임 / 배경을 어둡게 바꾸고 점수판을 추가해 줘"></textarea>
+          </label>
+          <div class="ai-actions">
+            <button id="ai-run" class="primary" type="submit">AI로 만들기</button>
+            <button id="ai-cancel" type="button" hidden>멈추기</button>
+          </div>
+          <p id="ai-status" class="muted ai-status" aria-live="polite"></p>
+        </form>
+
+        <div class="panes">
+          <label class="field code-field">
+            <span>앱 코드 (HTML · CSS · JS)</span>
+            <textarea id="app-code" spellcheck="false"></textarea>
+          </label>
+          <div class="field preview-field">
+            <span>미리보기</span>
+            <iframe id="preview-frame" title="앱 미리보기" sandbox="allow-scripts allow-modals"></iframe>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="new-dialog" class="dialog">
+    <form method="dialog" class="dialog-body">
+      <h2>새 앱 만들기</h2>
+      <p class="muted">예제에서 골라 시작하거나, 만들고 싶은 앱을 설명하면 AI가 만들어 줘요.</p>
+
+      <h3>예제로 시작</h3>
+      <div id="template-grid" class="template-grid"></div>
+
+      <h3>✨ AI로 만들기</h3>
+      <p id="ai-note" class="muted"></p>
+      <textarea id="new-ai-request" rows="3" placeholder="예: 1인칭 FPS 게임 — 마우스로 조준하고 클릭해서 과녁을 맞히기"></textarea>
+      <div class="dialog-actions">
+        <button value="cancel" type="submit">닫기</button>
+        <button id="new-ai-run" class="primary" type="button">AI로 만들기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="key-dialog" class="dialog">
+    <form id="key-form" method="dialog" class="dialog-body">
+      <h2>Anthropic API 키</h2>
+      <p class="muted">AI로 만들기에 필요해요. <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Claude Console</a>에서 발급할 수 있고, 생성할 때마다 사용량만큼 요금이 나가요.</p>
+      <p class="muted">키는 이 브라우저에만 저장되고, Claude API로 요청할 때만 쓰여요. 다른 사람과 같이 쓰는 컴퓨터에서는 저장하지 마세요.</p>
+      <input id="key-input" type="password" autocomplete="off" placeholder="sk-ant-...">
+      <div class="dialog-actions">
+        <button id="key-remove" type="button" class="danger">키 지우기</button>
+        <button value="cancel" type="submit" formnovalidate>취소</button>
+        <button id="key-save" class="primary" value="save" type="submit">저장</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="ask-dialog" class="dialog dialog-small">
+    <form method="dialog" class="dialog-body">
+      <p id="ask-text"></p>
+      <div class="dialog-actions">
+        <button id="ask-no" value="no" type="submit">취소</button>
+        <button id="ask-yes" value="yes" class="primary" type="submit">확인</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="src/storage.js"></script>
+  <script src="src/templates.js"></script>
+  <script src="src/ai.js"></script>
+  <script src="src/preview.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
