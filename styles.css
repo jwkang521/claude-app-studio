@@ -69,7 +69,37 @@ button.danger:hover { border-color: var(--danger); }
 }
 .preview-field iframe { flex: 1; width: 100%; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
 
+.ai-bar {
+  display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: end;
+  padding: 12px; border: 1px solid #d9dcf6; border-radius: 10px; background: #f3f4fe;
+}
+.ai-field textarea, .dialog textarea, .dialog input {
+  font: inherit; font-size: 15px; color: var(--text);
+  padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; resize: vertical; width: 100%;
+}
+.ai-actions { display: flex; gap: 8px; }
+.ai-status { grid-column: 1 / -1; margin: 0; min-height: 1em; }
+.ai-status.error { color: var(--danger); }
+.busy textarea#app-code { opacity: .75; }
+
+.dialog { border: 0; border-radius: 14px; padding: 0; width: min(720px, 92vw); box-shadow: 0 20px 60px rgba(20, 24, 50, .25); }
+.dialog::backdrop { background: rgba(20, 24, 50, .35); }
+.dialog-body { padding: 24px; display: grid; gap: 12px; }
+.dialog h2 { font-size: 20px; }
+.dialog h3 { font-size: 14px; color: var(--muted); margin: 8px 0 0; }
+.dialog p { margin: 0; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+.template-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.template-card {
+  display: grid; gap: 2px; text-align: left; padding: 12px;
+}
+.template-card .icon { font-size: 22px; }
+.template-card strong { font-size: 15px; }
+.template-card small { color: var(--muted); font-size: 12px; }
+
 @media (max-width: 860px) {
+  .ai-bar { grid-template-columns: 1fr; }
   .layout { grid-template-columns: 1fr; }
   .sidebar { border-right: 0; border-bottom: 1px solid var(--line); }
   .panes { grid-template-columns: 1fr; }

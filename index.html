@@ -9,7 +9,10 @@
 <body>
   <header class="topbar">
     <h1>App Maker Studio</h1>
-    <button id="new-app" class="primary" type="button">+ 새 앱 만들기</button>
+    <div class="actions">
+      <button id="open-key" type="button">⚙ API 키</button>
+      <button id="new-app" class="primary" type="button">+ 새 앱 만들기</button>
+    </div>
   </header>
 
   <div class="layout">
@@ -22,7 +25,7 @@
     <main class="workspace">
       <section id="welcome" class="welcome">
         <h2>앱 만들기를 시작해 보세요</h2>
-        <p class="muted">오른쪽 위의 <strong>+ 새 앱 만들기</strong>를 누르면 새 앱 프로젝트가 생겨요.</p>
+        <p class="muted">오른쪽 위의 <strong>+ 새 앱 만들기</strong>를 누르고 예제를 고르거나, 만들고 싶은 앱을 설명해 AI에게 맡겨 보세요.</p>
       </section>
 
       <section id="editor" class="editor" hidden>
@@ -39,6 +42,18 @@
           </div>
         </div>
 
+        <form id="ai-form" class="ai-bar">
+          <label class="field ai-field">
+            <span>✨ AI에게 요청 — 만들고 싶은 앱이나 바꿀 점을 적어 주세요</span>
+            <textarea id="ai-request" rows="2" placeholder="예: 3D 미로를 걸어 다니는 1인칭 게임 / 배경을 어둡게 바꾸고 점수판을 추가해 줘"></textarea>
+          </label>
+          <div class="ai-actions">
+            <button id="ai-run" class="primary" type="submit">AI로 만들기</button>
+            <button id="ai-cancel" type="button" hidden>멈추기</button>
+          </div>
+          <p id="ai-status" class="muted ai-status" aria-live="polite"></p>
+        </form>
+
         <div class="panes">
           <label class="field code-field">
             <span>앱 코드 (HTML · CSS · JS)</span>
@@ -53,7 +68,40 @@
     </main>
   </div>
 
+  <dialog id="new-dialog" class="dialog">
+    <form method="dialog" class="dialog-body">
+      <h2>새 앱 만들기</h2>
+      <p class="muted">예제에서 골라 시작하거나, 만들고 싶은 앱을 설명하면 AI가 만들어 줘요.</p>
+
+      <h3>예제로 시작</h3>
+      <div id="template-grid" class="template-grid"></div>
+
+      <h3>✨ AI로 만들기</h3>
+      <textarea id="new-ai-request" rows="3" placeholder="예: 1인칭 FPS 게임 — 마우스로 조준하고 클릭해서 과녁을 맞히기"></textarea>
+      <div class="dialog-actions">
+        <button value="cancel" type="submit">닫기</button>
+        <button id="new-ai-run" class="primary" type="button">AI로 만들기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="key-dialog" class="dialog">
+    <form id="key-form" method="dialog" class="dialog-body">
+      <h2>Anthropic API 키</h2>
+      <p class="muted">AI로 만들기에 필요해요. <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Claude Console</a>에서 발급할 수 있고, 생성할 때마다 사용량만큼 요금이 나가요.</p>
+      <p class="muted">키는 이 브라우저에만 저장되고, Claude API로 요청할 때만 쓰여요. 다른 사람과 같이 쓰는 컴퓨터에서는 저장하지 마세요.</p>
+      <input id="key-input" type="password" autocomplete="off" placeholder="sk-ant-...">
+      <div class="dialog-actions">
+        <button id="key-remove" type="button" class="danger">키 지우기</button>
+        <button value="cancel" type="submit" formnovalidate>취소</button>
+        <button id="key-save" class="primary" value="save" type="submit">저장</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="src/storage.js"></script>
+  <script src="src/templates.js"></script>
+  <script src="src/ai.js"></script>
   <script src="src/preview.js"></script>
   <script src="src/app.js"></script>
 </body>
