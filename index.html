@@ -4,12 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>App Maker Studio</title>
+  <meta name="claude:search" content="웹 앱을 만들고 저장하고 바로 실행해 보는 앱 제작 스튜디오예요. 계산기·할 일 목록·게임 같은 예제로 시작하거나, 만들고 싶은 앱을 설명하면 Claude가 HTML 코드를 만들어 줘요. 왼쪽에 앱 목록, 가운데에 코드 편집기와 미리보기 창이 있는 코드 놀이터 형태입니다.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="topbar">
     <h1>App Maker Studio</h1>
     <div class="actions">
+      <claude-share></claude-share>
       <button id="open-key" type="button">⚙ API 키</button>
       <button id="new-app" class="primary" type="button">+ 새 앱 만들기</button>
     </div>
@@ -77,6 +79,7 @@
       <div id="template-grid" class="template-grid"></div>
 
       <h3>✨ AI로 만들기</h3>
+      <p id="ai-note" class="muted"></p>
       <textarea id="new-ai-request" rows="3" placeholder="예: 1인칭 FPS 게임 — 마우스로 조준하고 클릭해서 과녁을 맞히기"></textarea>
       <div class="dialog-actions">
         <button value="cancel" type="submit">닫기</button>
@@ -95,6 +98,16 @@
         <button id="key-remove" type="button" class="danger">키 지우기</button>
         <button value="cancel" type="submit" formnovalidate>취소</button>
         <button id="key-save" class="primary" value="save" type="submit">저장</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="ask-dialog" class="dialog dialog-small">
+    <form method="dialog" class="dialog-body">
+      <p id="ask-text"></p>
+      <div class="dialog-actions">
+        <button id="ask-no" value="no" type="submit">취소</button>
+        <button id="ask-yes" value="yes" class="primary" type="submit">확인</button>
       </div>
     </form>
   </dialog>

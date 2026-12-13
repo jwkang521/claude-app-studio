@@ -22,6 +22,7 @@
     aiRun: document.getElementById("ai-run"),
     aiCancel: document.getElementById("ai-cancel"),
     aiStatus: document.getElementById("ai-status"),
+    aiNote: document.getElementById("ai-note"),
 
     newDialog: document.getElementById("new-dialog"),
     templateGrid: document.getElementById("template-grid"),
@@ -30,7 +31,12 @@
 
     keyDialog: document.getElementById("key-dialog"),
     keyInput: document.getElementById("key-input"),
-    keyRemove: document.getElementById("key-remove")
+    keyRemove: document.getElementById("key-remove"),
+
+    askDialog: document.getElementById("ask-dialog"),
+    askText: document.getElementById("ask-text"),
+    askNo: document.getElementById("ask-no"),
+    askYes: document.getElementById("ask-yes")
   };
 
   var currentId = null;
@@ -50,9 +56,27 @@
     el.aiStatus.classList.toggle("error", !!isError);
   }
 
+  // ---- 확인 창 (claude.ai에서는 confirm/alert가 막혀 있어 화면 안에 만든다) ----
+  var askResolve = null;
+  function ask(message, yesLabel, noLabel) {
+    el.askText.textContent = message;
+    el.askYes.textContent = yesLabel || "확인";
+    el.askNo.textContent = noLabel || "취소";
+    el.askNo.hidden = noLabel === null;
+    el.askDialog.returnValue = "";
+    el.askDialog.showModal();
+    return new Promise(function (resolve) { askResolve = resolve; });
+  }
+  el.askDialog.addEventListener("close", function () {
+    if (askResolve) askResolve(el.askDialog.returnValue === "yes");
+    askResolve = null;
+  });
+  function tell(message) { return ask(message, "확인", null); }
+
   function renderList() {
     var projects = AppStore.list();
     el.list.innerHTML = "";
+    el.emptyList.textContent = "아직 만든 앱이 없어요.";
     el.emptyList.hidden = projects.length > 0;
 
     projects.forEach(function (p) {
@@ -73,18 +97,15 @@
     el.welcome.hidden = show;
   }
 
-  function confirmLeave() {
+  async function confirmLeave() {
     if (job) {
-      alert("AI가 앱을 만드는 중이에요. 끝나거나 멈춘 뒤에 이동해 주세요.");
+      await tell("AI가 앱을 만드는 중이에요. 끝나거나 멈춘 뒤에 이동해 주세요.");
       return false;
     }
-    return !dirty || confirm("저장하지 않은 변경 내용이 있어요. 버리고 이동할까요?");
+    return !dirty || ask("저장하지 않은 변경 내용이 있어요. 버리고 이동할까요?", "버리고 이동");
   }
 
-  function openProject(id) {
-    if (id === currentId || !confirmLeave()) return;
-    var p = AppStore.get(id);
-    if (!p) return;
+  function showProject(p) {
     currentId = p.id;
     el.name.value = p.name;
     el.code.value = p.code;
@@ -96,7 +117,14 @@
     renderList();
   }
 
+  async function openProject(id) {
+    if (id === currentId || !(await confirmLeave())) return;
+    var p = AppStore.get(id);
+    if (p) showProject(p);
+  }
+
   // 완성 기준 1: 새 앱 프로젝트를 만든다. 바로 저장해서 목록에도 나타난다.
+  // 부르기 전에 confirmLeave로 확인을 받아 둔다.
   function createProject(name, code) {
     var project = AppStore.save({
       id: makeId(),
@@ -104,14 +132,12 @@
       code: code,
       createdAt: Date.now()
     });
-    currentId = null;
-    dirty = false;
-    openProject(project.id);
+    showProject(project);
     return project;
   }
 
-  function createFromTemplate(templateId) {
-    if (!confirmLeave()) return;
+  async function createFromTemplate(templateId) {
+    if (!(await confirmLeave())) return;
     var t = AppTemplates.get(templateId);
     var sameName = AppStore.list().filter(function (p) { return p.name.indexOf(t.name) === 0; }).length;
     createProject(sameName ? t.name + " " + (sameName + 1) : t.name, t.code);
@@ -121,16 +147,12 @@
     el.name.select();
   }
 
-  function createWithAi(request) {
-    if (!request) {
-      el.newAiRequest.focus();
-      return;
-    }
-    if (!AppAI.hasKey()) {
+  async function createWithAi(request) {
+    if (!AppAI.canGenerate()) {
       openKeyDialog("AI로 만들려면 먼저 API 키를 넣어 주세요.");
       return;
     }
-    if (!confirmLeave()) return;
+    if (!(await confirmLeave())) return;
     var name = request.replace(/\s+/g, " ").trim();
     if (name.length > 24) name = name.slice(0, 24) + "…";
     createProject(name, AppTemplates.get("blank").code);
@@ -157,9 +179,10 @@
     AppPreview.run(el.frame, el.code.value);
   }
 
-  function deleteProject() {
+  async function deleteProject() {
     if (!currentId || job) return;
-    if (!confirm("'" + (el.name.value || "이름 없는 앱") + "' 앱을 삭제할까요? 되돌릴 수 없어요.")) return;
+    var ok = await ask("'" + (el.name.value || "이름 없는 앱") + "' 앱을 삭제할까요? 되돌릴 수 없어요.", "삭제");
+    if (!ok) return;
     AppStore.remove(currentId);
     currentId = null;
     dirty = false;
@@ -187,7 +210,7 @@
   // isNew: 빈 앱에서 새로 만드는 경우 지금 코드를 보내지 않는다.
   function runAi(request, isNew) {
     if (job) return;
-    if (!AppAI.hasKey()) {
+    if (!AppAI.canGenerate()) {
       openKeyDialog("AI로 만들려면 먼저 API 키를 넣어 주세요.");
       return;
     }
@@ -247,7 +270,7 @@
     el.newDialog.showModal();
   }
 
-  // ---- API 키 창 ----
+  // ---- API 키 창 (파일로 열었을 때만) ----
 
   var keyDialogNote = null;
   function openKeyDialog(note) {
@@ -279,12 +302,22 @@
     setAiStatus("API 키를 지웠어요.");
   });
 
+  // claude.ai에서 열면 API 키가 필요 없으니 키 버튼을 숨기고 안내를 바꾼다.
+  function updateAiMode() {
+    var account = AppAI.usesAccount();
+    el.openKey.hidden = account;
+    el.aiNote.textContent = account
+      ? "내 Claude 계정으로 만들어요. 처음 한 번은 사용 허락을 물어봐요."
+      : "파일로 열었을 때는 ⚙ API 키가 필요해요. claude.ai에서 열면 키 없이 만들 수 있어요.";
+  }
+
   // ---- 이벤트 연결 ----
 
   el.newApp.addEventListener("click", openNewDialog);
   el.openKey.addEventListener("click", function () { openKeyDialog(""); });
   el.newAiRun.addEventListener("click", function () {
     var request = el.newAiRequest.value.trim();
+    if (!request) { el.newAiRequest.focus(); return; }
     el.newDialog.close();
     createWithAi(request);
   });
@@ -326,8 +359,18 @@
     if (dirty || job) { e.preventDefault(); e.returnValue = ""; }
   });
 
+  AppStore.onError = function (err) { setStatus(err.message); };
+
   renderTemplates();
-  renderList();
-  var first = AppStore.list()[0];
-  if (first) openProject(first.id);
+  updateAiMode();
+  setTimeout(updateAiMode, 1500);
+  el.emptyList.textContent = "불러오는 중…";
+  el.newApp.disabled = true;
+
+  AppStore.init().then(function () {
+    el.newApp.disabled = false;
+    renderList();
+    var first = AppStore.list()[0];
+    if (first) showProject(first);
+  });
 })();
